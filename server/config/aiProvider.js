@@ -1,0 +1,15 @@
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+
+export function getLanguageModel(){
+    const apiKey = process.env.OPENROUTER_API_KEY
+
+    if(!apikey){
+        console.log("OPENROUTER_API_KEY Not Provided")
+    }
+
+    const baseURL = process.env.OPENROUTER_BASE_URL
+
+    const openrouter = createOpenRouter({apiKey, ...(baseURL ? {baseURL} : {})})
+
+    return openrouter(process.env.OPENROUTER_MODEL_NAME)
+}
