@@ -1,4 +1,4 @@
-import { sanitizeFilenameWithExtension } from "../data/assets.js";
+import { getMimeType, sanitizeFilenameWithExtension } from "../data/assets.js";
 import { FileRecord } from "../models/FileRecord.js";
 
 export async function readPrivateFile(fileRecord){
