@@ -13,3 +13,15 @@ export function getLanguageModel(){
 
     return openrouter(process.env.OPENROUTER_MODEL_NAME)
 }
+
+export function getImageModel(){
+    const apiKey = process.env.OPENROUTER_BASE_URL
+
+    if(!apiKey){
+        console.log("OPENROUTER_BASE_URL not provided")
+    }
+
+    const baseURL = process.env.OPENROUTER_BASE_URL
+    const openrouter = createOpenRouter({apiKey, ...(baseURL ? {baseURL} : {})})
+    return openrouter.imageModel(process.env.OPENROUTER_IMAGE_MODEL)
+}
