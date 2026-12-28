@@ -1,6 +1,6 @@
 import {Router} from "express"
-import { requireAuth } from "../middleware/auth.js"
 import { clearBotChat, getOrCreateBotChat, sendChatMessage } from "../controllers/chatController.js"
+import { requireAuth } from "../middleware/auth..js"
 
 const chatRouter = Router()
 

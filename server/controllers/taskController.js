@@ -62,7 +62,7 @@ export async function createTask(req, res) {
     })
 
     setImmediate(() => startTaskExecution(task._id, req.user._id).catch(() => {}))
-    const populated = await Task.findById(task_id).populate("botId", "name avatar model").lean()
+    const populated = await Task.findById(task._id).populate("botId", "name avatar model").lean()
 
     res.status(201).json({task: populated})
 }
