@@ -1,6 +1,8 @@
 import { buildRequestBody, formatReportContent, sanitizeHttpHeaders, TOOL_TIMEOUT_MS, truncateText, validateUrl } from "../data/assets.js";
-import { browserExtractText, browserNavigate, createBrowserSession, performBrowserbaseSearch } from "./browserService";
+import { browserExtractText, browserNavigate, createBrowserSession, performBrowserbaseSearch } from "./browserService.js";
 import axios from 'axios'
+import dns from "node:dns/promises"
+import net, { BlockList } from "node:net"
 import { savePrivateFile } from "./storateService.js";
 import {tool, generateImage} from "ai"
 import { getImageModel } from "../config/aiProvider.js";
@@ -26,6 +28,21 @@ function runBrowserTool(ctx, action, fn){
     return next
 }
 
+const blocked = new BlockList()
+for(const [net_, prefix] of [["10.0.0.0", 8],["127.0.0.0", 8],["169.254.0.0", 16],["172.16.0.0", 12],["192.(168.0.0", 16],["0.0.0.0", 8],["100.64.0.0", 10]]) 
+    blocked.addSubnet(net_, prefix, "ipv4") 
+    blocked.addSubnet("::1", 128, "ipv6") 
+    blocked.addSubnet("fc00::", 7, "ipv6") 
+    blocked.addSubnet("fe80::", 10, "ipv6") 
+
+async function assertPubliHost(hostname){
+    const host = hostname.replace(/^\[|\]$/g, "")
+    const addrs = net.isIP(host) ? [{address: host}] : await dns.lookup(host, {all: true})
+    for(const {address} of addrs){
+        if(blocked.check(address, net.isIPv6(address) ? "ipv6" : "ipv4")) throw new Error("Access to internal address is denied.")
+    }
+}
+
 async function executeHttpRequest(args, ctx){
     const method = String(args?.method || "GET").toUpperCase()
     if(!['GET', "PUT", "POST", "PATCH", "DELETE"].includes(method)){
@@ -33,6 +50,7 @@ async function executeHttpRequest(args, ctx){
     }
 
     const targetUrl = new URL(validateUrl(args.url))
+    await assertPubliHost(targetUrl.hostname)
     if(args.queryParams && typeof args.queryParams === "object"){
         for(const [k, v] of Object.entries(args.queryParams)){
             if(v !== undefined && v !== null){
