@@ -4,9 +4,10 @@ import { Bot } from "../models/Bot.js"
 import { Task } from "../models/Task.js"
 import {generateText, stepCountIs} from "ai"
 import { User } from "../models/User.js"
+import { buildBotTools } from "./toolRegistry.js"
 
 async function pushLatestTaskField(task, field, entry, limit){
-    if(task[field].length >= limit) ask[field].shift()
+    if(task[field].length >= limit) task[field].shift()
     task[field].push(entry)
     await Task.updateOne({_id: task._id}, {$push: {[field] : {$each: [entry], $slice: -limit}}})
 }
@@ -72,6 +73,7 @@ async function runUnifiedAgentLoop({user, bot, systemPrompt = "", messages, sign
     const generatedFiles = []
     const toolActivity = []
     const ctx = {user, bot, taskId, signal, browserSession: null, generatedFiles, onBrowserActivity}
+    const tools = buildBotTools(ctx)
 
     try {
         await onStepLog?.({type: "planning", message: "Analyzing task instructions and tools"})

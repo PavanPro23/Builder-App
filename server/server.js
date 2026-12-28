@@ -8,6 +8,7 @@ import authRouter from './routes/authRoutes.js';
 import botRouter from './routes/botRoutes.js';
 import fileRouter from './routes/fileRoutes.js';
 import taskRouter from './routes/taskRoutes.js';
+import chatRouter from './routes/chatRoutes.js';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/bots", botRouter)
 app.use("/api/files", fileRouter)
 app.use("/api/tasks", taskRouter)
+app.use("/api/chat", chatRouter)
 
 app.use(errorHandler);
 
